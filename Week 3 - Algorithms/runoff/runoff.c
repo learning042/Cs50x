@@ -163,7 +163,7 @@ bool print_winner(void)
 {
 	for (int i = 0; i < candidate_count; i++)
 	{
-		if (candidates[i].votes >= (voter_count / 2) + 1)
+		if (candidates[i].votes > voter_count / 2) // better for reading in this way
 		{
 			printf("%s\n", candidates[i].name);
 			return true;
@@ -175,33 +175,33 @@ bool print_winner(void)
 // Return the minimum number of votes any remaining candidate has
 int find_min(void)
 {
-	int min = candidates[0].votes;
-	for (int i = 0; i < candidate_count - 1; i++)
-	{
-		if (candidates[i + 1].votes <= min && candidates[i + 1].eliminated == false)
-			min = candidates[i + 1].votes;
-	}
+/* 
+	This way we can ensure that the first candidate who was not eliminated has fewer votes than min.
+	Considering `int min = candidates[0].votes` initially may be a problem, because if that candidate
+	was eliminated previously, they will have 0 votes. You will never change the value of min; this way
+	it will always remain candidates[0].votes and the loop will run forever.
+*/
+    int min = voter_count + 1;
+    for (int i = 0; i < candidate_count; i++) // finding min
+    {
+        if (candidates[i].votes < min && candidates[i].eliminated == false)
+        {
+            min = candidates[i].votes;
+        }
+    }
     return min;
 }
 
 // Return true if the election is tied between all candidates, false otherwise
 bool is_tie(int min)
 {
-	int false_number = 0;
-	for (int i = 0; i < candidate_count; i++)
-	{
-		if (candidates[i].eliminated == false)
-			false_number++;
-	}
-	int false_count = 0;
+    // simpler solution
     for (int i = 0; i < candidate_count; i++)
-	{
-		if (candidates[i].votes == min && candidates[i].eliminated == false)
-			false_count++;
-		if (false_count == false_number)
-			return true;
-	}
-    return false;
+    {
+        if (candidates[i].eliminated == false && candidates[i].votes != min)
+            return false;
+    }
+    return true;
 }
 
 // Eliminate the candidate (or candidates) in last place
